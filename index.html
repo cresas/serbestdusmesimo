@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serbest Düşme Simülasyonu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: clamp(24px, 5vw, 36px);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: clamp(14px, 3vw, 16px);
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 400px 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #333;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 6px;
+        }
+
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-success {
+            background: #28a745;
+            grid-column: 1 / -1;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .canvas-container {
+            background: linear-gradient(to bottom, #e3f2fd, #fff);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 400px;
+        }
+
+        canvas {
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            max-width: 100%;
+            height: auto;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .data-section {
+            grid-column: 1 / -1;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 8px;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #e0e0e0;
+            text-align: center;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        tr:hover {
+            background: #e3f2fd;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #667eea;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            th, td {
+                padding: 8px 4px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body onload="drawInitialBall()">
+    <div class="container">
+        <header>
+            <h1>🌍 Serbest Düşme Simülasyonu</h1>
+            <p class="subtitle">Fizik yasalarını keşfet ve deneyle</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Kontrol Paneli -->
+            <div class="card">
+                <h2 class="card-title">⚙️ Ayarlar</h2>
+                
+                <div class="info-box">
+                    Parametreleri değiştirerek farklı koşullarda serbest düşmeyi simüle edebilirsiniz.
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="initialVelocity">İlk Hız (m/s)</label>
+                        <input type="number" id="initialVelocity" value="0" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label for="initialHeight">Yükseklik (m)</label>
+                        <input type="number" id="initialHeight" value="50" step="1" min="1" max="100">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="mass">Kütle (kg)</label>
+                    <input type="number" id="mass" value="1" step="0.1" min="0.1" max="10">
+                </div>
+
+                <div class="input-group">
+                    <label for="gravityPreset">Yer Çekimi</label>
+                    <select id="gravityPreset" onchange="presetGravityChanged()">
+                        <option value="9.81" selected>🌍 Dünya (9.81 m/s²)</option>
+                        <option value="1.62">🌙 Ay (1.62 m/s²)</option>
+                        <option value="3.71">🔴 Mars (3.71 m/s²)</option>
+                        <option value="24.79">♃ Jüpiter (24.79 m/s²)</option>
+                        <option value="custom">✏️ Özel Değer</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="gravityValue">Yer Çekimi Değeri (m/s²)</label>
+                    <input type="number" id="gravityValue" value="9.81" step="0.01" min="0.1" onchange="customGravityChanged()">
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="startSimulation()">▶️ Başlat</button>
+                    <button class="btn-danger" onclick="stopSimulation()">⏸️ Durdur</button>
+                    <button class="btn-secondary" onclick="restartSimulation()">🔄 Sıfırla</button>
+                    <button class="btn-success" onclick="downloadCSV()">💾 CSV İndir</button>
+                </div>
+            </div>
+
+            <!-- Simülasyon Alanı -->
+            <div class="card">
+                <h2 class="card-title">🎯 Simülasyon</h2>
+                <div class="canvas-container">
+                    <canvas id="canvas" width="300" height="400"></canvas>
+                </div>
+
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <div class="stat-label">Zaman</div>
+                        <div class="stat-value" id="statTime">0.0 s</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Hız</div>
+                        <div class="stat-value" id="statVelocity">0.0 m/s</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Yükseklik</div>
+                        <div class="stat-value" id="statHeight">0.0 m</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Veri Tablosu -->
+            <div class="card data-section">
+                <h2 class="card-title">📊 Simülasyon Verileri</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Zaman<br>(s)</th>
+                                <th>Yükseklik<br>(m)</th>
+                                <th>Hız<br>(m/s)</th>
+                                <th>İvme<br>(m/s²)</th>
+                                <th>Yer Değiştirme<br>(m)</th>
+                                <th>Kütle<br>(kg)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTableBody">
+                            <tr>
+                                <td colspan="6" style="padding: 20px; color: #999;">Simülasyonu başlatın...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+        const scale = 4;
+        let g = 9.81, t = 0, interval, y0, y, v, displacement = 0, dynamicRadius = 12;
+        let dataRows = [], heightData = [], velocityData = [];
+        let mass = 1;
+        let trail = [];
+
+        function presetGravityChanged() {
+            const preset = document.getElementById("gravityPreset").value;
+            if (preset !== "custom") {
+                document.getElementById("gravityValue").value = preset;
+            }
+        }
+
+        function customGravityChanged() {
+            document.getElementById("gravityPreset").value = "custom";
+        }
+
+        function calculateBallParams() {
+            const h = Math.max(0, parseFloat(document.getElementById("initialHeight").value) || 50);
+            mass = Math.max(0.1, parseFloat(document.getElementById("mass").value) || 1);
+            dynamicRadius = Math.min(30, 8 + mass * 2);
+            y0 = canvas.height - dynamicRadius - h * scale;
+            if (y0 < dynamicRadius) y0 = dynamicRadius;
+            return h;
+        }
+
+        function drawGrid() {
+            ctx.strokeStyle = "#e0e0e0";
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i <= canvas.height; i += 20) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(canvas.width, i);
+                ctx.stroke();
+            }
+        }
+
+        function drawBall(yPos) {
+            // Gölge efekti
+            ctx.shadowColor = "rgba(102, 126, 234, 0.5)";
+            ctx.shadowBlur = 10;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 5;
+            
+            ctx.beginPath();
+            ctx.arc(150, yPos, dynamicRadius, 0, Math.PI * 2);
+            
+            // Gradient top
+            const gradient = ctx.createRadialGradient(145, yPos - 5, 2, 150, yPos, dynamicRadius);
+            gradient.addColorStop(0, "#a8b9ff");
+            gradient.addColorStop(1, "#667eea");
+            
+            ctx.fillStyle = gradient;
+            ctx.fill();
+            
+            // Gölgeyi kapat
+            ctx.shadowColor = "transparent";
+        }
+
+        function drawInitialBall() {
+            calculateBallParams();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawGrid();
+            drawBall(y0);
+            drawGround();
+        }
+
+        function drawGround() {
+            ctx.fillStyle = "#555";
+            ctx.fillRect(0, canvas.height - 4, canvas.width, 4);
+        }
+
+        function updateStats(time, velocity, height) {
+            document.getElementById("statTime").textContent = time.toFixed(2) + " s";
+            document.getElementById("statVelocity").textContent = Math.abs(velocity).toFixed(2) + " m/s";
+            document.getElementById("statHeight").textContent = height.toFixed(2) + " m";
+        }
+
+        function startSimulation() {
+            clearInterval(interval);
+            t = 0;
+            v = parseFloat(document.getElementById("initialVelocity").value);
+            g = Math.max(0, parseFloat(document.getElementById("gravityValue").value) || 9.81);
+            const h0 = calculateBallParams();
+            y = y0;
+            displacement = 0;
+            dataRows = [];
+            trail = [];
+            document.getElementById("dataTableBody").innerHTML = "";
+
+            interval = setInterval(() => {
+                t += 0.1;
+                v = parseFloat(document.getElementById("initialVelocity").value) + g * t;
+                displacement = v * t - 0.5 * g * t * t;
+                y = y0 + displacement * scale;
+                
+                if (y + dynamicRadius >= canvas.height) {
+                    y = canvas.height - dynamicRadius;
+                }
+
+                const height = Math.max(0, ((canvas.height - dynamicRadius) - y) / scale);
+                
+                updateStats(t, v, height);
+
+                const row = [
+                    t.toFixed(2).replace('.', ','),
+                    height.toFixed(2).replace('.', ','),
+                    v.toFixed(2).replace('.', ','),
+                    g.toFixed(2).replace('.', ','),
+                    displacement.toFixed(2).replace('.', ','),
+                    mass.toFixed(1).replace('.', ',')
+                ];
+                
+                dataRows.push(row);
+                heightData.push(height);
+                velocityData.push(v);
+                
+                const tr = document.createElement("tr");
+                tr.innerHTML = row.map(x => `<td>${x}</td>`).join("");
+                document.getElementById("dataTableBody").appendChild(tr);
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                drawGrid();
+                drawGround();
+
+                // İz efekti
+                trail.push(y);
+                if (trail.length > 50) trail.shift();
+                for (let i = 0; i < trail.length; i++) {
+                    ctx.beginPath();
+                    ctx.arc(150, trail[i], 2, 0, 2 * Math.PI);
+                    ctx.fillStyle = `rgba(102, 126, 234, ${i / trail.length * 0.5})`;
+                    ctx.fill();
+                }
+
+                drawBall(y);
+
+                if (height <= 0.0001) {
+                    clearInterval(interval);
+                    bounceEffect();
+                }
+            }, 100);
+        }
+
+        function bounceEffect() {
+            let count = 0;
+            const originalRadius = dynamicRadius;
+            const bounce = setInterval(() => {
+                if (count % 2 === 0) dynamicRadius -= 2;
+                else dynamicRadius += 2;
+                
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                drawGrid();
+                drawGround();
+                drawBall(canvas.height - dynamicRadius);
+                
+                count++;
+                if (count >= 4) {
+                    dynamicRadius = originalRadius;
+                    clearInterval(bounce);
+                }
+            }, 100);
+        }
+
+        function stopSimulation() {
+            clearInterval(interval);
+        }
+
+        function restartSimulation() {
+            stopSimulation();
+            dataRows = [];
+            trail = [];
+            t = 0;
+            document.getElementById("dataTableBody").innerHTML = '<tr><td colspan="6" style="padding: 20px; color: #999;">Simülasyonu başlatın...</td></tr>';
+            updateStats(0, 0, parseFloat(document.getElementById("initialHeight").value));
+            drawInitialBall();
+        }
+
+        function downloadCSV() {
+            if (dataRows.length === 0) {
+                alert("İndirebileceğiniz veri yok. Önce simülasyonu çalıştırın.");
+                return;
+            }
+            
+            let csv = "Zaman (s);Yükseklik (m);Hız (m/s);İvme (m/s²);Yer Değiştirme (m);Kütle (kg)\n";
+            dataRows.forEach(r => csv += r.join(";") + "\n");
+            
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "serbest_dusme_verileri.csv";
+            link.click();
+        }
+
+        // Sayfa yüklendiğinde ilk durumu göster
+        window.addEventListener('load', function() {
+            updateStats(0, 0, parseFloat(document.getElementById("initialHeight").value));
+        });
+    </script>
+</body>
+</html>
